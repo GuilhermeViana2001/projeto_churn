@@ -4,15 +4,25 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import prince
 
 # %% Importando o arquivo
 
 df_churn = pd.read_csv('data/customer_churn_with_months.csv')
 df_churn.head()
 
-# %% Breve análise descritiva
+# %% Explorando os tipos das variáveis
 
-df_churn.describe()
+df_churn.info()
+
+# %% Transformando variáveis equivocadamente entendidas como inteiras
+
+df_churn['Fundação da empresa'] = df_churn['Fundação da empresa'].astype('object')
+df_churn['Emite boletos'] = df_churn['Emite boletos'].astype('object')
+
+# %% Removendo a coluna ID para não atrapalhar na análise
+
+df_churn = df_churn.drop(columns=['ID'])
 
 # %%% Criando um DF com visualização da análise exploratória
 
@@ -35,6 +45,10 @@ df_churn['mes_churn'] = df_churn['mes_churn'].fillna('Ativo')
 # %% Substituindo os nulos em 'Possui Contador' por 'Não Informado'
 
 df_churn['PossuiContador'] = df_churn['PossuiContador'].fillna('Não informado')
+
+# %% Breve análise descritiva das variáveis quantitativas
+
+df_churn.describe()
 
 # %% Análise descritiva dos valores da coluna 'Receita total'
 
@@ -309,8 +323,7 @@ sns.countplot(
 
 plt.title('Quantidade de Cancelamentos (Frequência)')
 
-# O churn é muito frequente nos contratos mês a mês, independente de ser
-# pequena ou micro empresa.
+# O churn é muito frequente nos contratos mês a mês, independente de ser pequena ou micro empresa.
 
 # %% Comparativo Contrato e Tipo de pagamento vs Receita Total (Churn)
 
@@ -452,3 +465,100 @@ plt.show()
 # Apesar de boleto em pagamento único se destacar, a forma de contrato 
 # mês a mês se destaca pela frequência de cancelamentos e também pelo 
 # impacto financeiro derivado destes cancelamentos.
+
+# %% Criação do DataFrame com as variáveis categóricas da análise
+
+df_categoricos = df_churn[['Tipo de empresa', 'Possui mais de um sócio',
+                            'Funcionários', 'Contrato', 'Churn']]
+
+df_categoricos.head()
+
+# %% Aplicando uma Análise de Correspondência Múltipla (ACM)
+
+acm = prince.MCA(n_components=2).fit(df_categoricos)
+
+# %% Quantidade total de dimensões
+
+acm.J_ # Quantidade total de categorias
+acm.K_ # Quantidade de variáveis na análise
+quant_dim = acm.J_ - acm.K_ # Quantidade de dimensões
+
+print(f"quantidade total de categorias: {acm.J_}")
+print(f"quantidade de variáveis: {acm.K_}")
+print(f"quantidade de dimensões: {quant_dim}")
+
+# %% Visualização da matriz binária
+
+binaria = pd.get_dummies(df_categoricos,
+                         columns=df_categoricos.columns,
+                         dtype=float)
+
+print(binaria)
+
+# %% Obtendo os autovalores
+
+autovalores = acm.eigenvalues_summary
+print(autovalores)
+
+# 48.61% da inércia total (variância acumulada)
+
+# %% Obtendo a inércia principal total
+
+print(acm.total_inertia_)
+
+# 1.19 de inércia total (soma de todas as dimensões)
+
+# %% Massas das categorias
+
+print(acm.col_masses_) # Influência de cada categoria sobre as demais
+
+#%% Autovetores das categorias
+
+print(acm.svd_.V.T)
+
+#%% Obtendo as coordenadas do mapa perceptual em coluna
+
+print(acm.column_coordinates(df_categoricos))
+
+# %% Construção do Mapa Perceptual
+
+col_coords = acm.column_coordinates(df_categoricos)
+
+chart_df_col = pd.DataFrame(
+    {
+        'var_col': col_coords.index,
+        'x_col': col_coords[0].values,
+        'y_col': col_coords[1].values,
+    })
+
+plt.figure(dpi=300)
+
+def label_point(x, y, val, ax):
+    a = pd.concat({'x': x, 'y': y, 'val': val}, axis=1)
+    for i, point in a.iterrows():
+        ax.text(
+            point['x'] + 0.03, point['y'] - 0.02, str(point['val']), fontsize=6)
+
+label_point(
+    x=chart_df_col['x_col'],
+    y=chart_df_col['y_col'],
+    val=chart_df_col['var_col'],
+    ax=plt.gca())
+
+sns.scatterplot(
+    data=chart_df_col,
+    x='x_col',
+    y='y_col',
+    s=40,
+    color='red',
+    label='Categorias')
+
+sns.despine(top=True, right=True, left=False, bottom=False)
+plt.axhline(y=0, color='lightgrey', ls='--')
+plt.axvline(x=0, color='lightgrey', ls='--')
+plt.tick_params(size=2, labelsize=6)
+plt.title('Mapa Perceptual - ACM', fontsize=12)
+plt.xlabel(f"Dim. 1: {autovalores.iloc[0, 1]} da inércia", fontsize=8)
+plt.ylabel(f"Dim. 2: {autovalores.iloc[1, 1]} da inércia", fontsize=8)
+plt.legend(fontsize=8)
+plt.show()
