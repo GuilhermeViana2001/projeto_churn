@@ -1,6 +1,6 @@
 # Análise Exploratória de Dados: Diagnóstico de Churn e Impacto Financeiro
 
-Este projeto apresenta uma Análise Exploratória de Dados (EDA) focada em entender o churn de clientes. O objetivo central foi identificar os gatilhos que levam à saída de clientes e medir o impacto financeiro real dessas perdas para a organização.
+Este projeto apresenta uma Análise Exploratória de Dados (EDA) acompanhada de uma aplicação de um modelo de machine learning não supervisionado focadas em entender o churn de clientes. O objetivo central foi identificar os gatilhos que levam à saída de clientes e medir o impacto financeiro real dessas perdas para a organização.
 
 🚀 Linha de Raciocínio
 
@@ -23,7 +23,7 @@ A construção do código e da análise seguiu um fluxo lógico de cinco etapas:
     
     A diferença considerável entre a média e a mediana ($1397.47) revelou a influência de outliers (clientes com receitas muito acima do padrão), o que direcionou as decisões de tratamento subsequentes.
 
-![Distribuição da receita total evidenciando a presença de outliers e a dispersão dos dados](img/dispersao_rt.png).
+![Distribuição da receita total evidenciando a presença de outliers e a dispersão dos dados](img/dispersao_rt.png)
 
 ![Distribuição da receita total evidenciando a presença de outliers e a dispersão dos dados](img/dispersao_rm.png)
 
@@ -43,7 +43,7 @@ A construção do código e da análise seguiu um fluxo lógico de cinco etapas:
 
     O churn se concentra em clientes de menor receita total, mas de maior Receita Mensal. Isso indica que o problema não é o preço do serviço em si, mas sim a retenção precoce. Clientes que pagam mensalidades altas, mas saem rápido, geram uma receita total baixa.
 
-![Relação entre as variáveis para compreensão inicial do impacto financeiro de cada](img/relacao_variaveis.png).
+![Relação entre as variáveis para compreensão inicial do impacto financeiro de cada](img/relacao_variaveis.png)
 
 4. Diagnóstico de Churn: Frequência e Valor
 
@@ -51,7 +51,7 @@ A construção do código e da análise seguiu um fluxo lógico de cinco etapas:
 
     Ao isolar apenas os clientes com status de Churn, comparei se o volume de cancelamentos acompanhava o prejuízo financeiro. Foi identificado que perfis de pagamento único (boleto) e contratos curtos são os principais detratores.
 
-![Relação entre as variáveis para compreender o impacto financeiro junto do churn](img/relacao_variaveis_churn.png).
+![Relação entre as variáveis para compreender o impacto financeiro junto do churn](img/relacao_variaveis_churn.png)
 
 5. Análise de Correspondência Múltipla (ACM)
 
@@ -67,7 +67,7 @@ A construção do código e da análise seguiu um fluxo lógico de cinco etapas:
 
     Principais Associações e Perfis Identificados: Clientes individuais ou de microempresas sem contrato de fidelidade apresentam a maior proximidade espacial com a perda de clientes. Por outro lado, empresas estruturadas (com sócios e mais de 6 funcionários) associam-se a contratos anuais e à retenção contínua dos serviços.
 
-![Apresentação do mapa perceptual elaborado a partir da ACM](img/mapa_perceptual.png).
+![Apresentação do mapa perceptual elaborado a partir da ACM](img/mapa_perceptual.png)
 
 💡 Conclusão Final
 
